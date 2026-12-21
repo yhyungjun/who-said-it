@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { questionUrl } from "@/lib/site";
 import { Passage } from "./Passage";
@@ -14,6 +14,12 @@ export function Game({ items, names, params }: Props) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [hits, setHits] = useState<boolean[]>([]);
+  const revealRef = useRef<HTMLElement>(null);
+
+  // after a pick, bring the whole explanation (down to the next button) into view
+  useEffect(() => {
+    if (picked) revealRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [picked]);
 
   const item = items[index];
   const isLast = index === items.length - 1;
@@ -83,28 +89,35 @@ export function Game({ items, names, params }: Props) {
       </section>
 
       {picked && (
-        <section className="flex flex-col gap-3 rounded-2xl bg-stone-900 p-5 text-stone-50" aria-live="polite">
-          <p className="text-lg font-bold">
+        <section
+          ref={revealRef}
+          data-testid="reveal"
+          className="flex scroll-mb-4 flex-col gap-2.5 rounded-2xl bg-stone-900 p-4 text-stone-50"
+          aria-live="polite"
+        >
+          <p className="text-base font-bold">
             {picked === item.answerModelId ? "정답!" : "아쉬워요."} {nameOf(item.answerModelId)}의 답이었어요.
+            <span className="ml-1.5 text-xs font-normal text-stone-400">출처 {item.citeCount}곳 인용</span>
           </p>
-          <p className="text-sm text-stone-300">이 답은 출처 {item.citeCount}곳을 인용했어요.</p>
           <div>
-            <p className="mb-1.5 text-sm font-semibold">같은 질문에 AI마다 1위로 꼽은 것</p>
-            <ul className="flex flex-col gap-1 text-sm">
+            <p className="mb-1 text-xs font-semibold text-stone-400">같은 질문에 AI마다 1위로 꼽은 것</p>
+            <ul className="flex flex-col gap-0.5 text-[13px] leading-snug">
               {item.tops.map((t) => (
                 <li key={t.modelId} className="flex justify-between gap-3">
-                  <span className={t.modelId === item.answerModelId ? "font-bold" : "text-stone-300"}>{nameOf(t.modelId)}</span>
-                  <span className="text-right">{t.top1 ?? "꼽지 않음"}</span>
+                  <span className={`shrink-0 ${t.modelId === item.answerModelId ? "font-bold" : "text-stone-400"}`}>{nameOf(t.modelId)}</span>
+                  <span className="truncate text-right">{t.top1 ?? "꼽지 않음"}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <a href={questionUrl(item.slug)} target="_blank" rel="noopener" className="text-sm text-stone-300 underline">
-            전체 답변 원문 보기 (GenRank.com)
-          </a>
-          <button type="button" onClick={next} className="mt-1 rounded-xl bg-white py-3 text-base font-bold text-stone-900">
-            {isLast ? "결과 보기" : "다음 문제"}
-          </button>
+          <div className="flex items-center gap-3">
+            <a href={questionUrl(item.slug)} target="_blank" rel="noopener" className="shrink-0 text-xs text-stone-400 underline">
+              원문 보기
+            </a>
+            <button type="button" onClick={next} className="flex-1 rounded-xl bg-white py-2.5 text-base font-bold text-stone-900">
+              {isLast ? "결과 보기" : "다음 문제"}
+            </button>
+          </div>
         </section>
       )}
     </main>

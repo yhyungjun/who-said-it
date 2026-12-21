@@ -2,51 +2,79 @@
 
 import { useState } from "react";
 
-type Props = { shareUrl: string; challengeUrl: string; text: string; cardUrl: string };
+type Props = { shareUrl: string; challengeUrl: string; text: string; challengeText: string; cardUrl: string };
+type Copied = { label: string; url: string } | null;
 
-export function ShareButtons({ shareUrl, challengeUrl, text, cardUrl }: Props) {
-  const [copied, setCopied] = useState<string | null>(null);
+function copyFallback(value: string): boolean {
+  const area = document.createElement("textarea");
+  area.value = value;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  const ok = document.execCommand("copy");
+  area.remove();
+  return ok;
+}
 
-  async function share(url: string, label: string) {
-    const absolute = new URL(url, window.location.origin).toString();
-    if (navigator.share) {
+export function ShareButtons({ shareUrl, challengeUrl, text, challengeText, cardUrl }: Props) {
+  const [copied, setCopied] = useState<Copied>(null);
+
+  async function share(path: string, message: string, label: string) {
+    const url = new URL(path, window.location.origin).toString();
+    // share sheet only on touch devices; desktop share sheets can open silently or not at all
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    if (isTouch && typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: "누가 한 말일까?", text, url: absolute });
+        await navigator.share({ title: "누가 한 말일까?", text: message, url });
         return;
-      } catch {
-        // user closed the share sheet; fall back to copying
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return;
       }
     }
+    const value = `${message}\n${url}`;
+    let ok = false;
     try {
-      await navigator.clipboard.writeText(`${text}\n${absolute}`);
-      setCopied(label);
-      setTimeout(() => setCopied(null), 2000);
+      await navigator.clipboard.writeText(value);
+      ok = true;
     } catch {
-      window.prompt("이 링크를 복사하세요", absolute);
+      ok = copyFallback(value);
     }
+    setCopied({ label: ok ? label : "failed", url });
   }
+
+  const done = (label: string) => copied?.label === label;
 
   return (
     <div className="flex flex-col gap-2">
       <button
         type="button"
-        onClick={() => share(challengeUrl, "challenge")}
-        className="rounded-xl bg-stone-900 py-3.5 text-base font-bold text-white"
+        onClick={() => share(challengeUrl, challengeText, "challenge")}
+        className="rounded-xl bg-stone-900 py-3.5 text-base font-bold text-white active:scale-[0.99]"
       >
-        {copied === "challenge" ? "복사했어요!" : "같은 문제로 친구에게 도전장 보내기"}
+        {done("challenge") ? "도전장 링크를 복사했어요!" : "같은 문제로 친구에게 도전장 보내기"}
       </button>
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={() => share(shareUrl, "result")}
-          className="rounded-xl border-2 border-stone-900 py-3 text-sm font-bold"
+          onClick={() => share(shareUrl, text, "result")}
+          className="rounded-xl border-2 border-stone-900 py-3 text-sm font-bold active:scale-[0.99]"
         >
-          {copied === "result" ? "복사했어요!" : "내 결과 공유"}
+          {done("result") ? "복사했어요!" : "내 결과 공유"}
         </button>
         <a href={cardUrl} download="who-said-it.png" className="rounded-xl border-2 border-stone-900 py-3 text-center text-sm font-bold">
           점수 카드 저장
         </a>
       </div>
+      {copied && (
+        <p className="break-all rounded-lg bg-stone-100 px-3 py-2 text-xs text-stone-600" data-testid="copied-link">
+          {copied.label === "failed" ? "자동 복사가 막혀 있어요. 아래 링크를 길게 눌러 복사하세요: " : "카톡이나 메신저에 붙여 넣으세요: "}
+          <a href={copied.url} className="underline">
+            {copied.url}
+          </a>
+        </p>
+      )}
     </div>
   );
 }

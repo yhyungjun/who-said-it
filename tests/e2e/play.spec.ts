@@ -40,3 +40,16 @@ test("score card image renders", async ({ request }) => {
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("image/png");
 });
+
+test("after a pick the whole explanation is on screen", async ({ page }) => {
+  await page.goto("/play?w=2026-12-20&s=4242&l=hard");
+  await page.getByRole("heading", { name: "이 답은 누가 했을까요?" }).locator("..").getByRole("button").first().click();
+  await expect(page.getByTestId("reveal")).toBeInViewport({ ratio: 1 });
+});
+
+test("challenge button copies a link to the same quiz", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+  await page.goto("/result?w=2026-12-20&s=4242&l=normal&r=1101101110");
+  await page.getByRole("button", { name: /도전장/ }).click();
+  await expect(page.getByTestId("copied-link")).toContainText("/play?w=2026-12-20&s=4242&l=normal");
+});

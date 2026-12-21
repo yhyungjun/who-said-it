@@ -55,6 +55,7 @@ export default async function ResultPage({ searchParams }: PageProps<"/result">)
           challengeUrl={`/play?${quizQuery(params)}`}
           cardUrl={`/api/og?${resultQuery(params)}`}
           text={text}
+          challengeText={`나는 AI 말투 맞히기 ${score}/${QUIZ_LENGTH}. 같은 10문제로 도전해 봐!`}
         />
 
         <section>
