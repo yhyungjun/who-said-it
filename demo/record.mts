@@ -4,6 +4,7 @@ import { chromium } from "@playwright/test";
 import { renameSync, writeFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { buildQuiz } from "../src/lib/quiz";
+import { buildMatch } from "../src/lib/match";
 import type { Pool } from "../src/lib/types";
 import poolJson from "../src/data/weeks/2026-12-20.json" with { type: "json" };
 
@@ -14,6 +15,9 @@ const names = Object.fromEntries(pool.models.map((m) => [m.id, m.name]));
 const quiz = buildQuiz(pool, SEED, "normal");
 // which questions to answer right: first right, second wrong, 6 of 10 in total
 const PLAN = [true, false, true, true, false, true, false, true, true, false];
+const rounds = buildMatch(pool, SEED);
+const FAVORITE = "anthropic/claude-haiku-5.5";
+const matchPick = (i: number) => Math.max(0, rounds[i].options.findIndex((o) => o.modelId === FAVORITE));
 const choice = (i: number) => {
   const item = quiz[i];
   const id = PLAN[i] ? item.answerModelId : item.options.find((o) => o !== item.answerModelId)!;
@@ -64,57 +68,55 @@ await page.waitForLoadState("networkidle");
 mark("start");
 await wait(3500);
 
-mark("level");
-await page.getByRole("button", { name: /보통/ }).click();
-await page.waitForURL(/\/play/);
-await wait(800);
-mark("q1");
-await wait(1500);
-await smoothScroll(400, 2200);
-await wait(1800);
-
-// pick the option whose name is most likely; we cannot know, so take the first
-mark("pick1");
-await options().filter({ hasText: choice(0) }).first().click();
-await wait(700);
-mark("reveal1");
-await wait(4500);
-
-await page.getByRole("button", { name: "다음 문제" }).click();
+// 1) find my AI
+await page.getByRole("button", { name: /나랑 맞는 AI 찾기/ }).click();
+await page.waitForURL(/\/match/);
 await wait(600);
-mark("q2");
+mark("match");
+await wait(2000);
+await smoothScroll(260, 1800);
 await wait(1200);
-await smoothScroll(500, 1500);
-await wait(600);
-await options().filter({ hasText: choice(1) }).first().click();
-await wait(700);
-mark("reveal2");
-await wait(3200);
-
-// the rest quickly
+await page.getByRole("button", { name: "펼쳐 보기" }).first().click();
+await wait(2200);
+await page.getByRole("button", { name: `${"ABC"[matchPick(0)]} 답이 좋아요` }).click();
+await wait(900);
+await wait(1500);
+await smoothScroll(300, 1500);
+await wait(800);
+await page.getByRole("button", { name: `${"ABC"[matchPick(1)]} 답이 좋아요` }).click();
+await wait(900);
 mark("fast");
-for (let i = 3; i <= 10; i++) {
-  await page.getByRole("button", { name: i === 3 ? "다음 문제" : "다음 문제" }).click();
-  await wait(350);
-  await options().filter({ hasText: choice(i - 1) }).first().click();
-  await wait(450);
+for (let i = 2; i < 8; i++) {
+  await wait(500);
+  await page.getByRole("button", { name: `${"ABC"[matchPick(i)]} 답이 좋아요` }).click();
+  await wait(600);
 }
-await page.getByRole("button", { name: "결과 보기" }).click();
-await page.waitForURL(/\/result/);
+await page.waitForURL(/\/match\/result/);
 await page.waitForLoadState("networkidle");
 mark("result");
+await wait(4500);
+await smoothScroll(520, 1800);
+mark("bars");
 await wait(3500);
-await smoothScroll(330, 1500);
-mark("insight");
+await page.getByRole("button", { name: /같은 질문 보내기/ }).click();
+mark("share");
 await wait(2500);
+await smoothScroll(1300, 2200);
+await wait(1500);
 
-await page.getByRole("button", { name: /도전장/ }).click();
-mark("challenge");
-await wait(2500);
-
-await smoothScroll(1200, 2500);
-mark("review");
-await wait(3000);
+// 2) the quiz
+await page.goto(BASE);
+await page.waitForLoadState("networkidle");
+await smoothScroll(330, 900);
+mark("quiz");
+await wait(1200);
+await page.getByRole("button", { name: /보통/ }).click();
+await page.waitForURL(/\/play/);
+await wait(1500);
+await smoothScroll(400, 1800);
+await wait(800);
+await options().filter({ hasText: choice(0) }).first().click();
+await wait(4000);
 mark("end");
 
 await context.close();

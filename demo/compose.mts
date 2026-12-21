@@ -11,18 +11,17 @@ const PHONE = { x: 230, y: 40, w: 462, h: 1000 }; // 390x844 screen scaled to 10
 const BG = "#f5f5f4";
 const OUTRO_SECONDS = 5;
 const marks = JSON.parse(readFileSync(path.join(OUT, "marks.json"), "utf8")) as Record<string, number>;
-const TRIM = marks.start; // drop the blank page before the site loads
+const TRIM = marks.start + 0.3; // drop the blank page before the site paints
 
 type Caption = { from: string; to: string; step?: string; title: string; sub?: string };
 const CAPTIONS: Caption[] = [
-  { from: "start", to: "level", title: "누가 한 말일까?", sub: "AI 6곳 중 누가 한 말인지 맞히는 게임" },
-  { from: "level", to: "pick1", step: "1", title: "AI의 실제 대답을 읽고", sub: "GenRank.com이 매주 측정해 공개한 답변 원문\nAI 이름은 ■■로 가렸어요" },
-  { from: "pick1", to: "q2", step: "2", title: "누가 했는지 고르면", sub: "정답과 함께, 같은 질문에\nAI마다 1위로 꼽은 브랜드가 나와요" },
-  { from: "q2", to: "fast", title: "순위가 아니라 말투를 맞혀요", sub: "말투, 서식, 인용 방식이 단서" },
-  { from: "fast", to: "result", title: "10문제", sub: "쉬움 · 보통 · 어려움 3단계" },
-  { from: "result", to: "challenge", step: "3", title: "결과", sub: "등급, 제일 잘 알아본 AI,\n제일 헷갈린 AI" },
-  { from: "challenge", to: "review", title: "같은 10문제로 도전장", sub: "링크 하나로 친구와 점수 비교" },
-  { from: "review", to: "end", title: "문제별 돌아보기", sub: "정답, 내 선택, GenRank.com 원문 링크" },
+  { from: "start", to: "match", title: "누가 한 말일까?", sub: "AI 6곳의 실제 답변으로 노는 게임" },
+  { from: "match", to: "fast", step: "1", title: "이름을 가린 AI 답 3개", sub: "GenRank.com이 측정한 실제 답변\n마음에 드는 답을 골라요" },
+  { from: "fast", to: "result", title: "8번 고르면", sub: "AI 6곳이 4번씩 똑같이 나와요" },
+  { from: "result", to: "bars", step: "2", title: "나랑 맞는 AI", sub: "가장 많이 고른 AI와\n내 답변 취향 유형" },
+  { from: "bars", to: "share", title: "AI별 궁합", sub: "내가 고른 답이 누구 것이었는지까지" },
+  { from: "share", to: "quiz", title: "같은 질문으로 친구에게", sub: "링크 하나로 결과 비교" },
+  { from: "quiz", to: "end", step: "3", title: "말투 맞히기 퀴즈도", sub: "답을 읽고 어느 AI가 한 말인지 맞혀요" },
 ];
 
 // fonts inlined as data URLs: pages made with setContent cannot load file:// fonts
