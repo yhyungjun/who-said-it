@@ -14,6 +14,7 @@ export function Game({ items, names, params }: Props) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [hits, setHits] = useState<boolean[]>([]);
+  const [picks, setPicks] = useState<number[]>([]);
   const revealRef = useRef<HTMLElement>(null);
 
   // after a pick, bring the whole explanation (down to the next button) into view
@@ -29,11 +30,12 @@ export function Game({ items, names, params }: Props) {
     if (picked) return;
     setPicked(modelId);
     setHits((h) => [...h, modelId === item.answerModelId]);
+    setPicks((p) => [...p, Object.keys(names).indexOf(modelId)]);
   }
 
   function next() {
     if (isLast) {
-      router.replace(`/result?${resultQuery({ ...params, hits })}`);
+      router.replace(`/result?${resultQuery({ ...params, hits, picks: picks.every((i) => i >= 0 && i <= 9) ? picks : null })}`);
       return;
     }
     setIndex((i) => i + 1);

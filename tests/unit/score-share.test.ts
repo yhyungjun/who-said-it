@@ -34,9 +34,15 @@ describe("share params", () => {
   });
 
   test("result query round trips", () => {
-    const p = { week: "2026-12-20", seed: 5, level: "easy" as const, hits: [true, false, true, true, false, false, true, true, true, false] };
+    const p = { week: "2026-12-20", seed: 5, level: "easy" as const, hits: [true, false, true, true, false, false, true, true, true, false], picks: [0, 1, 2, 3, 4, 5, 0, 1, 2, 3] };
     const raw = Object.fromEntries(new URLSearchParams(resultQuery(p)));
     expect(parseResultParams(raw, "2000-01-01", 10)).toEqual(p);
+  });
+
+  test("result without picks still parses (older links)", () => {
+    const parsed = parseResultParams({ s: "5", l: "easy", r: "1111100000" }, "2026-12-20", 10);
+    expect(parsed?.picks).toBeNull();
+    expect(parseResultParams({ s: "5", l: "easy", r: "1111100000", p: "12" }, "2026-12-20", 10)?.picks).toBeNull();
   });
 
   test("rejects bad input", () => {

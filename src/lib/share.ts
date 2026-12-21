@@ -4,7 +4,8 @@ const LEVELS: Level[] = ["easy", "normal", "hard"];
 const MAX_SEED = 2 ** 31 - 1;
 
 export type QuizParams = { week: string; seed: number; level: Level };
-export type ResultParams = QuizParams & { hits: boolean[] };
+// picks: what the player chose per question, as an index into pool.models (optional, older links lack it)
+export type ResultParams = QuizParams & { hits: boolean[]; picks: number[] | null };
 
 type Raw = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -27,7 +28,9 @@ export function parseResultParams(raw: Raw, fallbackWeek: string, length: number
   const quiz = parseQuizParams(raw, fallbackWeek);
   const r = first(raw.r);
   if (!quiz || !r || !new RegExp(`^[01]{${length}}$`).test(r)) return null;
-  return { ...quiz, hits: [...r].map((c) => c === "1") };
+  const p = first(raw.p);
+  const picks = p && new RegExp(`^[0-9]{${length}}$`).test(p) ? [...p].map(Number) : null;
+  return { ...quiz, hits: [...r].map((c) => c === "1"), picks };
 }
 
 export function quizQuery({ week, seed, level }: QuizParams): string {
@@ -35,5 +38,6 @@ export function quizQuery({ week, seed, level }: QuizParams): string {
 }
 
 export function resultQuery(p: ResultParams): string {
-  return `${quizQuery(p)}&r=${p.hits.map((h) => (h ? "1" : "0")).join("")}`;
+  const picks = p.picks ? `&p=${p.picks.join("")}` : "";
+  return `${quizQuery(p)}&r=${p.hits.map((h) => (h ? "1" : "0")).join("")}${picks}`;
 }

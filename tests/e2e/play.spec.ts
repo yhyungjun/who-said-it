@@ -15,7 +15,9 @@ test("start to result in 10 questions, with source shown", async ({ page }) => {
   await expect(page).toHaveURL(/\/play\?w=.+&s=\d+&l=normal/);
   await expect(page.getByTestId("passage")).not.toContainText(/ChatGPT|Gemini|Claude|네이버|구글/);
   await playAll(page);
-  await expect(page).toHaveURL(/\/result\?.*r=[01]{10}/);
+  await expect(page).toHaveURL(/\/result\?.*r=[01]{10}&p=\d{10}/);
+  await expect(page.getByRole("heading", { name: "문제별 돌아보기" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI별 성적" })).toBeVisible();
   await expect(page.getByTestId("score")).toBeVisible();
   await expect(page.getByText("출처:")).toBeVisible();
 });
