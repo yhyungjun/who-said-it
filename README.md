@@ -55,5 +55,5 @@ API 키는 데이터 받는 스크립트에서만 쓰고, 배포되는 앱에는
 Next.js 16 (App Router) · TypeScript · Tailwind CSS · react-markdown · next/og(점수 카드) · Vitest · Playwright · Vercel
 
 ## AI 도구를 쓴 곳
-- **Claude Code (Claude)**: 기획 정리, 코드 작성(스크립트·화면·테스트), 실제 답변을 읽으며 가리기 규칙 다듬기
-- 게임 아이디어, 난이도·등급 설계, 화면 문구와 최종 판단은 직접 했습니다.
+- **Claude Code (Claude)**: 공모전 요강 분석과 아이디어 후보 제안, 기획·개발 계획 정리, 코드 작성(스크립트·화면·테스트), 실제 답변을 읽으며 가리기 규칙 다듬기
+- 사람이 한 일: 후보 중 이 아이디어 선택, 진행 방향과 배포 결정, 써 보고 고칠 점 판단
