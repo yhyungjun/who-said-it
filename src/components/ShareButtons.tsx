@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 
-type Props = { shareUrl: string; challengeUrl: string; text: string; challengeText: string; cardUrl: string };
+type Props = {
+  shareUrl: string;
+  challengeUrl: string;
+  text: string;
+  challengeText: string;
+  cardUrl: string;
+  challengeLabel?: string;
+  cardLabel?: string;
+};
 type Copied = { label: string; url: string } | null;
 
 function copyFallback(value: string): boolean {
@@ -18,7 +26,15 @@ function copyFallback(value: string): boolean {
   return ok;
 }
 
-export function ShareButtons({ shareUrl, challengeUrl, text, challengeText, cardUrl }: Props) {
+export function ShareButtons({
+  shareUrl,
+  challengeUrl,
+  text,
+  challengeText,
+  cardUrl,
+  challengeLabel = "같은 문제로 친구에게 도전장 보내기",
+  cardLabel = "점수 카드 저장",
+}: Props) {
   const [copied, setCopied] = useState<Copied>(null);
 
   async function share(path: string, message: string, label: string) {
@@ -53,7 +69,7 @@ export function ShareButtons({ shareUrl, challengeUrl, text, challengeText, card
         onClick={() => share(challengeUrl, challengeText, "challenge")}
         className="rounded-xl bg-stone-900 py-3.5 text-base font-bold text-white active:scale-[0.99]"
       >
-        {done("challenge") ? "도전장 링크를 복사했어요!" : "같은 문제로 친구에게 도전장 보내기"}
+        {done("challenge") ? "도전장 링크를 복사했어요!" : challengeLabel}
       </button>
       <div className="grid grid-cols-2 gap-2">
         <button
@@ -64,7 +80,7 @@ export function ShareButtons({ shareUrl, challengeUrl, text, challengeText, card
           {done("result") ? "복사했어요!" : "내 결과 공유"}
         </button>
         <a href={cardUrl} download="who-said-it.png" className="rounded-xl border-2 border-stone-900 py-3 text-center text-sm font-bold">
-          점수 카드 저장
+          {cardLabel}
         </a>
       </div>
       {copied && (

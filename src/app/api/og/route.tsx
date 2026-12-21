@@ -2,15 +2,7 @@ import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 import { QUIZ_LENGTH } from "@/lib/quiz";
 import { bestAndWorst, loadResult } from "@/lib/result";
-
-// Satori has no Hangul glyphs: fetch a Noto Sans KR subset with only the characters we draw.
-async function loadFont(text: string, weight: number): Promise<ArrayBuffer> {
-  const cssUrl = `https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@${weight}&text=${encodeURIComponent(text)}`;
-  const css = await (await fetch(cssUrl)).text();
-  const src = css.match(/src: url\((.+?)\) format\('(opentype|truetype)'\)/)?.[1];
-  if (!src) throw new Error("font subset not found");
-  return (await fetch(src)).arrayBuffer();
-}
+import { loadFont } from "@/lib/og-font";
 
 export async function GET(req: NextRequest) {
   const view = loadResult(Object.fromEntries(req.nextUrl.searchParams));

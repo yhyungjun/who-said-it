@@ -6,7 +6,7 @@ import { SourceFooter } from "@/components/SourceFooter";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: SITE_NAME,
-  description: `${SITE_TAGLINE} 브랜드 순위가 아니라 AI의 말투를 맞히는 게임. 데이터 출처: GenRank.com`,
+  description: `${SITE_TAGLINE} 나랑 맞는 AI 찾기와 말투 맞히기 퀴즈. 데이터 출처: GenRank.com`,
   openGraph: { title: SITE_NAME, description: SITE_TAGLINE, locale: "ko_KR", type: "website" },
 };
 
