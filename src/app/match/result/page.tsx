@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShareButtons } from "@/components/ShareButtons";
-import { challengeQuery, matchResultQuery, MATCH_ROUNDS, tasteOf } from "@/lib/match";
+import { challengeQuery, friendMood, matchResultQuery, MATCH_ROUNDS, tasteOf } from "@/lib/match";
 import { loadMatchResult, type FriendView } from "@/lib/match-result";
 import { SITE_NAME, questionUrl } from "@/lib/site";
 
@@ -36,7 +36,7 @@ export default async function MatchResultPage({ searchParams }: PageProps<"/matc
 
       <section className="flex flex-col items-center gap-3 rounded-3xl bg-stone-900 px-6 py-7 text-center text-white">
         <p className="text-xs text-stone-400">나랑 맞는 AI 찾기 결과</p>
-        <p className="text-5xl" aria-hidden>
+        <p className="text-7xl" aria-hidden>
           {taste.emoji}
         </p>
         <p className="text-sm text-stone-300">나는</p>
@@ -76,8 +76,8 @@ export default async function MatchResultPage({ searchParams }: PageProps<"/matc
         challengeUrl={`/match?${challengeQuery(params)}`}
         cardUrl={`/api/og-match?${query}`}
         storyUrl={`/api/og-match?${query}&size=story`}
-        text={`나는 '${taste.title}', 나랑 맞는 AI는 ${bestName}. 너는 어떤 유형이야?`}
-        challengeText={`나는 '${taste.title}'이래. 같은 질문 8개로 해 보고 나랑 AI 취향 궁합 확인해 봐!`}
+        text={`나는 ${taste.emoji} '${taste.title}', 나랑 맞는 AI는 ${bestName}. 너는 어떤 유형이야?`}
+        challengeText={`나는 ${taste.emoji} '${taste.title}'이래. 같은 질문 8개로 해 보고 나랑 AI 취향 궁합 확인해 봐!`}
         challengeLabel="친구랑 AI 취향 궁합 보기 (링크 보내기)"
         cardLabel="결과 카드 저장"
       />
@@ -146,10 +146,14 @@ export default async function MatchResultPage({ searchParams }: PageProps<"/matc
 
 function FriendCard({ friend, names }: { friend: FriendView; names: Record<string, string> }) {
   const { compare, summary } = friend;
+  const mood = friendMood(compare.percent);
   return (
     <section className="flex flex-col items-center gap-2 rounded-3xl border-2 border-emerald-500 bg-emerald-50 px-5 py-5 text-center" data-testid="friend-card">
       <p className="text-xs font-semibold text-emerald-800">친구와 AI 취향 궁합</p>
-      <p className="text-5xl font-black text-emerald-700">{compare.percent}%</p>
+      <p className="text-5xl font-black text-emerald-700">
+        <span aria-hidden>{mood.emoji}</span> {compare.percent}%
+      </p>
+      <p className="text-base font-bold text-emerald-900">{mood.line}</p>
       <p className="text-sm text-stone-700">
         8번 중 <strong>{compare.same}번</strong> 같은 답을 골랐어요
       </p>

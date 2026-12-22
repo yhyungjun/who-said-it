@@ -27,22 +27,22 @@ export type MatchSummary = {
 
 const TASTES: Record<string, Taste> = {
   "list-cites": {
-    key: "list-cites", title: "꼼꼼한 비교 분석가", emoji: "🔍",
+    key: "list-cites", title: "꼼꼼한 비교 분석가", emoji: "🦉",
     line: "목록으로 나눠 정리하고 출처를 많이 단 답을 골랐어요. 결정 전에 근거부터 확인하는 타입이에요.",
     goodWith: "prose-cites", badWith: "prose-few",
   },
   "list-few": {
-    key: "list-few", title: "한눈에 정리파", emoji: "📋",
+    key: "list-few", title: "한눈에 정리파", emoji: "🐿️",
     line: "출처보다 목록으로 깔끔하게 정리된 답을 골랐어요. 핵심만 빠르게 보고 싶은 타입이에요.",
     goodWith: "prose-few", badWith: "prose-cites",
   },
   "prose-cites": {
-    key: "prose-cites", title: "근거 있는 이야기꾼", emoji: "📚",
+    key: "prose-cites", title: "근거 있는 이야기꾼", emoji: "🦊",
     line: "문장으로 풀어 쓰면서 출처를 충분히 단 답을 골랐어요. 맥락과 근거를 같이 보는 타입이에요.",
     goodWith: "list-cites", badWith: "list-few",
   },
   "prose-few": {
-    key: "prose-few", title: "대화형 상담파", emoji: "💬",
+    key: "prose-few", title: "대화형 상담파", emoji: "🐶",
     line: "목록보다 말하듯 풀어 쓴 답을 골랐어요. 친구에게 묻듯 설명을 듣고 싶은 타입이에요.",
     goodWith: "list-few", badWith: "list-cites",
   },
@@ -178,6 +178,16 @@ export const matchResultQuery = (p: MatchResultParams) => `${matchQuery(p)}&p=${
 
 // the link a player sends: same questions, carrying their own picks as the friend's
 export const challengeQuery = (p: MatchResultParams) => matchQuery({ week: p.week, seed: p.seed, friend: p.picks });
+
+const FRIEND_MOODS = [
+  { min: 100, emoji: "💞", line: "완전 찰떡이에요!" },
+  { min: 75, emoji: "🥰", line: "취향이 꽤 닮았어요" },
+  { min: 50, emoji: "😊", line: "반은 통하는 사이예요" },
+  { min: 25, emoji: "🤔", line: "서로 새로운 답을 알려 줄 사이예요" },
+  { min: 0, emoji: "🙈", line: "취향이 정반대예요" },
+];
+
+export const friendMood = (percent: number) => FRIEND_MOODS.find((m) => percent >= m.min) ?? FRIEND_MOODS[FRIEND_MOODS.length - 1];
 
 export type FriendCompare = { same: number; percent: number; sameAI: boolean; sameTaste: boolean };
 

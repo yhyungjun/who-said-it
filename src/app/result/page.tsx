@@ -35,6 +35,9 @@ export default async function ResultPage({ searchParams }: PageProps<"/result">)
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-8">
       <section className="flex flex-col items-center gap-3 rounded-3xl bg-stone-900 px-6 py-7 text-center text-white">
         <p className="text-xs text-stone-400">AI 말투 감별 결과 · {levelName}</p>
+        <p className="text-5xl" aria-hidden>
+          {grade.emoji}
+        </p>
         <p className="text-3xl font-black">{grade.title}</p>
         <p className="text-base text-stone-200">
           10문제 중 <strong className="text-2xl font-black text-white" data-testid="score">{score}</strong>개를 맞혔어요

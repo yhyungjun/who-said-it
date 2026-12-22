@@ -26,7 +26,10 @@ export async function GET(req: NextRequest) {
           <div style={{ fontSize: 40, color: "#a8a29e" }}>{lines.head}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <div style={{ fontSize: 150, fontWeight: 900, lineHeight: 1 }}>{lines.score}</div>
-            <div style={{ fontSize: 72, fontWeight: 900 }}>{lines.grade}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 72, fontWeight: 900 }}>
+              <span>{lines.grade}</span>
+              <span>{view.grade.emoji}</span>
+            </div>
             <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
               {view.rows.map((r, i) => (
                 <div

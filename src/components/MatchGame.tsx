@@ -6,6 +6,8 @@ import { Passage } from "./Passage";
 import { matchResultQuery, type MatchParams, type MatchRound } from "@/lib/match";
 
 const LABELS = ["A", "B", "C"];
+// by position only, so they say nothing about which AI wrote the answer
+const ANIMALS = ["🐰", "🐻", "🐥"];
 const ADVANCE_MS = 450;
 
 export function MatchGame({ rounds, params }: { rounds: MatchRound[]; params: MatchParams }) {
@@ -68,7 +70,12 @@ export function MatchGame({ rounds, params }: { rounds: MatchRound[]; params: Ma
                 state === "chosen" ? "border-emerald-600 bg-emerald-50" : state === "rest" ? "border-stone-200 opacity-50" : "border-stone-200 bg-white"
               }`}
             >
-              <p className="text-sm font-black">{LABELS[k]} 답</p>
+              <p className="flex items-center gap-1.5 text-sm font-black">
+                <span className="text-2xl" aria-hidden>
+                  {ANIMALS[k]}
+                </span>
+                {LABELS[k]} 답
+              </p>
               <div className={`relative overflow-hidden ${isOpen ? "" : "max-h-28"}`}>
                 <Passage text={o.passage} plain={false} compact />
                 {!isOpen && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white" />}
@@ -83,7 +90,7 @@ export function MatchGame({ rounds, params }: { rounds: MatchRound[]; params: Ma
                   onClick={() => choose(k)}
                   className="flex-1 rounded-xl bg-stone-900 py-2.5 text-base font-bold text-white disabled:bg-stone-400"
                 >
-                  {state === "chosen" ? "골랐어요 ✓" : `${LABELS[k]} 답이 좋아요`}
+                  {state === "chosen" ? "골랐어요 💚" : `${LABELS[k]} 답이 좋아요`}
                 </button>
               </div>
             </li>

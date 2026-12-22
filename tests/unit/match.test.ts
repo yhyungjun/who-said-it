@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildMatch, buildProfiles, challengeQuery, compareWithFriend, matchQuery, parseMatchParams, isListAnswer, MATCH_CHOICES, MATCH_ROUNDS, parseMatchResultParams, summarizeMatch } from "@/lib/match";
+import { buildMatch, buildProfiles, challengeQuery, compareWithFriend, friendMood, matchQuery, parseMatchParams, isListAnswer, MATCH_CHOICES, MATCH_ROUNDS, parseMatchResultParams, summarizeMatch } from "@/lib/match";
 import realPool from "@/data/weeks/2026-12-20.json";
 import type { Pool } from "@/lib/types";
 
@@ -72,6 +72,12 @@ describe("parseMatchResultParams", () => {
     expect(parseMatchResultParams({ s: "5", p: "0120120" }, "2026-12-20")).toBeNull();
     expect(parseMatchResultParams({ s: "5", p: "01201203" }, "2026-12-20")).toBeNull();
     expect(parseMatchResultParams({ s: "0", p: "01201201" }, "2026-12-20")).toBeNull();
+  });
+});
+
+describe("friendMood", () => {
+  test("picks the band at and below each threshold", () => {
+    expect([100, 88, 75, 63, 50, 25, 13, 0].map((p) => friendMood(p).emoji)).toEqual(["💞", "🥰", "🥰", "😊", "😊", "🤔", "🙈", "🙈"]);
   });
 });
 

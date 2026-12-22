@@ -30,7 +30,9 @@ export async function GET(req: NextRequest) {
           style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#1c1917", color: "#fafaf9", padding: isStory ? 96 : 64, fontFamily: "Noto" }}
         >
           <div style={{ fontSize: 40 * s, color: "#a8a29e" }}>{lines.head}</div>
+          {!isStory && <div style={{ position: "absolute", right: 64, top: 48, fontSize: 220, lineHeight: 1 }}>{summary.taste.emoji}</div>}
           <div style={{ display: "flex", flexDirection: "column", gap: 12 * s }}>
+            {isStory && <div style={{ fontSize: 260, lineHeight: 1.1 }}>{summary.taste.emoji}</div>}
             <div style={{ fontSize: 40 * s, color: "#d6d3d1" }}>{lines.lead}</div>
             <div style={{ fontSize: (isStory ? 92 : 96) * (isStory ? 1.2 : 1), fontWeight: 900, color: "#6ee7b7", lineHeight: 1.1 }}>{lines.taste}</div>
             {isStory && <div style={{ fontSize: 44, color: "#d6d3d1", lineHeight: 1.5, marginTop: 12 }}>{lines.tasteLine}</div>}

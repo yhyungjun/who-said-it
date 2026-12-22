@@ -1,12 +1,12 @@
 import type { QuizItem } from "./types";
 
-export type Grade = { min: number; title: string; line: string };
+export type Grade = { min: number; title: string; emoji: string; line: string };
 
 export const GRADES: Grade[] = [
-  { min: 10, title: "AI 그 자체", line: "혹시 당신도 AI인가요?" },
-  { min: 7, title: "AI 감별사", line: "말투만 보고도 누군지 압니다" },
-  { min: 4, title: "AI 눈치꾼", line: "느낌은 오는데 확신은 없는 단계" },
-  { min: 0, title: "AI 문외한", line: "다 비슷해 보였다면 정상입니다" },
+  { min: 10, title: "AI 그 자체", emoji: "🤖", line: "혹시 당신도 AI인가요?" },
+  { min: 7, title: "AI 감별사", emoji: "🕵️", line: "말투만 보고도 누군지 압니다" },
+  { min: 4, title: "AI 눈치꾼", emoji: "🐱", line: "느낌은 오는데 확신은 없는 단계" },
+  { min: 0, title: "AI 문외한", emoji: "🐣", line: "다 비슷해 보였다면 정상입니다" },
 ];
 
 export function gradeFor(score: number): Grade {
