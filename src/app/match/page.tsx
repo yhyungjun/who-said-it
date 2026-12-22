@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MatchGame } from "@/components/MatchGame";
 import { buildMatch, parseMatchParams } from "@/lib/match";
-import { LATEST_WEEK, getPool } from "@/lib/site";
+import { LATEST_WEEK, SITE_NAME, getPool } from "@/lib/site";
 
 // Rounds depend only on the URL and are computed in memory; blocking render is fine.
 export const instant = false;
 
-export const metadata: Metadata = { title: "나랑 맞는 AI 찾기 · 누가 한 말일까?" };
+export const metadata: Metadata = { title: `나랑 맞는 AI 찾기 · ${SITE_NAME}` };
 
 export default async function MatchPage({ searchParams }: PageProps<"/match">) {
   const params = parseMatchParams(await searchParams, LATEST_WEEK);

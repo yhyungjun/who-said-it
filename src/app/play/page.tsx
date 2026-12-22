@@ -5,12 +5,12 @@ import { Game } from "@/components/Game";
 import { SampleBanner } from "@/components/SampleBanner";
 import { buildQuiz } from "@/lib/quiz";
 import { parseQuizParams } from "@/lib/share";
-import { LATEST_WEEK, getPool, modelNames } from "@/lib/site";
+import { LATEST_WEEK, QUIZ_NAME, SITE_NAME, getPool, modelNames } from "@/lib/site";
 
 // Quiz content depends only on the URL and is computed in memory; blocking render is fine.
 export const instant = false;
 
-export const metadata: Metadata = { title: "문제 풀기 · 누가 한 말일까?" };
+export const metadata: Metadata = { title: `${QUIZ_NAME} 말투 맞히기 · ${SITE_NAME}` };
 
 export default async function PlayPage({ searchParams }: PageProps<"/play">) {
   const params = parseQuizParams(await searchParams, LATEST_WEEK);

@@ -10,6 +10,7 @@ type Props = {
   cardUrl: string;
   challengeLabel?: string;
   cardLabel?: string;
+  storyUrl?: string;
 };
 type Copied = { label: string; url: string } | null;
 
@@ -34,6 +35,7 @@ export function ShareButtons({
   cardUrl,
   challengeLabel = "같은 문제로 친구에게 도전장 보내기",
   cardLabel = "점수 카드 저장",
+  storyUrl,
 }: Props) {
   const [copied, setCopied] = useState<Copied>(null);
 
@@ -43,7 +45,7 @@ export function ShareButtons({
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
     if (isTouch && typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: "누가 한 말일까?", text: message, url });
+        await navigator.share({ title: document.title, text: message, url });
         return;
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return;
@@ -83,6 +85,11 @@ export function ShareButtons({
           {cardLabel}
         </a>
       </div>
+      {storyUrl && (
+        <a href={storyUrl} download="my-ai-story.png" className="rounded-xl border-2 border-stone-900 py-3 text-center text-sm font-bold">
+          인스타 스토리용 이미지 저장
+        </a>
+      )}
       {copied && (
         <p className="break-all rounded-lg bg-stone-100 px-3 py-2 text-xs text-stone-600" data-testid="copied-link">
           {copied.label === "failed" ? "자동 복사가 막혀 있어요. 아래 링크를 길게 눌러 복사하세요: " : "카톡이나 메신저에 붙여 넣으세요: "}

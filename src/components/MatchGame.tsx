@@ -47,7 +47,13 @@ export function MatchGame({ rounds, params }: { rounds: MatchRound[]; params: Ma
       <section className="flex flex-col gap-2">
         <p className="text-xs font-semibold text-stone-500">{round.category} · 사람들이 AI에게 물은 질문</p>
         <h1 className="text-xl font-bold leading-snug">“{round.question}”</h1>
-        <p className="text-sm text-stone-600">AI 세 곳의 답이에요. 누가 썼는지는 끝나고 알려 드릴게요. 마음에 드는 답을 고르세요.</p>
+        {index === 0 && params.friend ? (
+          <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900" data-testid="friend-banner">
+            친구가 보낸 질문이에요. 8번 다 고르면 친구와 AI 취향 궁합을 알려 드려요.
+          </p>
+        ) : (
+          <p className="text-sm text-stone-600">AI 이름을 가린 답 3개예요. 앞부분만 읽고 골라도 돼요.</p>
+        )}
       </section>
 
       <ol className="flex flex-col gap-3">
@@ -63,9 +69,9 @@ export function MatchGame({ rounds, params }: { rounds: MatchRound[]; params: Ma
               }`}
             >
               <p className="text-sm font-black">{LABELS[k]} 답</p>
-              <div className={`relative overflow-hidden ${isOpen ? "" : "max-h-40"}`}>
+              <div className={`relative overflow-hidden ${isOpen ? "" : "max-h-28"}`}>
                 <Passage text={o.passage} plain={false} compact />
-                {!isOpen && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white" />}
+                {!isOpen && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white" />}
               </div>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setOpen(isOpen ? null : k)} className="rounded-xl border border-stone-300 px-3 py-2.5 text-sm text-stone-600">

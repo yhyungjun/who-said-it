@@ -9,10 +9,11 @@ const MAX_SEED = 2 ** 31 - 1;
 
 export type MatchOption = { modelId: string; passage: string; isList: boolean; cites: number };
 export type MatchRound = { slug: string; question: string; category: string; options: MatchOption[] };
-export type MatchParams = { week: string; seed: number };
+// friend: the picks of whoever sent the link, so the two results can be compared
+export type MatchParams = { week: string; seed: number; friend: number[] | null };
 export type MatchResultParams = MatchParams & { picks: number[] };
 
-export type Taste = { key: string; title: string; line: string };
+export type Taste = { key: string; title: string; emoji: string; line: string; goodWith: string; badWith: string };
 export type ModelMatch = { modelId: string; shown: number; picked: number };
 export type MatchSummary = {
   matches: ModelMatch[]; // sorted, most picked first
@@ -25,11 +26,30 @@ export type MatchSummary = {
 };
 
 const TASTES: Record<string, Taste> = {
-  "list-cites": { key: "list-cites", title: "꼼꼼한 비교 분석가", line: "목록으로 나눠 정리하고 출처를 많이 단 답을 골랐어요. 결정 전에 근거부터 확인하는 타입이에요." },
-  "list-few": { key: "list-few", title: "한눈에 정리파", line: "출처보다 목록으로 깔끔하게 정리된 답을 골랐어요. 핵심만 빠르게 보고 싶은 타입이에요." },
-  "prose-cites": { key: "prose-cites", title: "근거 있는 이야기꾼", line: "문장으로 풀어 쓰면서 출처를 충분히 단 답을 골랐어요. 맥락과 근거를 같이 보는 타입이에요." },
-  "prose-few": { key: "prose-few", title: "대화형 상담파", line: "목록보다 말하듯 풀어 쓴 답을 골랐어요. 친구에게 묻듯 설명을 듣고 싶은 타입이에요." },
+  "list-cites": {
+    key: "list-cites", title: "꼼꼼한 비교 분석가", emoji: "🔍",
+    line: "목록으로 나눠 정리하고 출처를 많이 단 답을 골랐어요. 결정 전에 근거부터 확인하는 타입이에요.",
+    goodWith: "prose-cites", badWith: "prose-few",
+  },
+  "list-few": {
+    key: "list-few", title: "한눈에 정리파", emoji: "📋",
+    line: "출처보다 목록으로 깔끔하게 정리된 답을 골랐어요. 핵심만 빠르게 보고 싶은 타입이에요.",
+    goodWith: "prose-few", badWith: "prose-cites",
+  },
+  "prose-cites": {
+    key: "prose-cites", title: "근거 있는 이야기꾼", emoji: "📚",
+    line: "문장으로 풀어 쓰면서 출처를 충분히 단 답을 골랐어요. 맥락과 근거를 같이 보는 타입이에요.",
+    goodWith: "list-cites", badWith: "list-few",
+  },
+  "prose-few": {
+    key: "prose-few", title: "대화형 상담파", emoji: "💬",
+    line: "목록보다 말하듯 풀어 쓴 답을 골랐어요. 친구에게 묻듯 설명을 듣고 싶은 타입이에요.",
+    goodWith: "list-few", badWith: "list-cites",
+  },
 };
+
+export const tasteOf = (key: string): Taste => TASTES[key];
+
 
 export function isListAnswer(markdown: string): boolean {
   const lines = markdown.split("\n").filter((l) => /^\s*([-*]|\d+\.)\s+/.test(l));
@@ -130,20 +150,38 @@ export function summarizeMatch(rounds: MatchRound[], picks: number[], profiles: 
 type Raw = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
+const PICKS_RE = new RegExp(`^[0-${MATCH_CHOICES - 1}]{${MATCH_ROUNDS}}$`);
+const parsePicks = (v: string | undefined) => (v && PICKS_RE.test(v) ? [...v].map(Number) : null);
+
 export function parseMatchParams(raw: Raw, fallbackWeek: string): MatchParams | null {
   const seed = Number(first(raw.s));
   const week = first(raw.w) ?? fallbackWeek;
   if (!Number.isInteger(seed) || seed < 1 || seed > MAX_SEED) return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(week)) return null;
-  return { week, seed };
+  return { week, seed, friend: parsePicks(first(raw.f)) };
 }
 
 export function parseMatchResultParams(raw: Raw, fallbackWeek: string): MatchResultParams | null {
   const base = parseMatchParams(raw, fallbackWeek);
-  const p = first(raw.p);
-  if (!base || !p || !new RegExp(`^[0-${MATCH_CHOICES - 1}]{${MATCH_ROUNDS}}$`).test(p)) return null;
-  return { ...base, picks: [...p].map(Number) };
+  const picks = parsePicks(first(raw.p));
+  if (!base || !picks) return null;
+  return { ...base, picks };
 }
 
-export const matchQuery = ({ week, seed }: MatchParams) => new URLSearchParams({ w: week, s: String(seed) }).toString();
+export function matchQuery({ week, seed, friend }: MatchParams): string {
+  const q = new URLSearchParams({ w: week, s: String(seed) });
+  if (friend) q.set("f", friend.join(""));
+  return q.toString();
+}
+
 export const matchResultQuery = (p: MatchResultParams) => `${matchQuery(p)}&p=${p.picks.join("")}`;
+
+// the link a player sends: same questions, carrying their own picks as the friend's
+export const challengeQuery = (p: MatchResultParams) => matchQuery({ week: p.week, seed: p.seed, friend: p.picks });
+
+export type FriendCompare = { same: number; percent: number; sameAI: boolean; sameTaste: boolean };
+
+export function compareWithFriend(mine: number[], friend: number[], me: MatchSummary, them: MatchSummary): FriendCompare {
+  const same = mine.filter((k, i) => friend[i] === k).length;
+  return { same, percent: Math.round((same / mine.length) * 100), sameAI: me.best === them.best, sameTaste: me.taste.key === them.taste.key };
+}

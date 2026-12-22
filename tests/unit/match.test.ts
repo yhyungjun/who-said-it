@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildMatch, buildProfiles, isListAnswer, MATCH_CHOICES, MATCH_ROUNDS, parseMatchResultParams, summarizeMatch } from "@/lib/match";
+import { buildMatch, buildProfiles, challengeQuery, compareWithFriend, matchQuery, parseMatchParams, isListAnswer, MATCH_CHOICES, MATCH_ROUNDS, parseMatchResultParams, summarizeMatch } from "@/lib/match";
 import realPool from "@/data/weeks/2026-12-20.json";
 import type { Pool } from "@/lib/types";
 
@@ -72,5 +72,30 @@ describe("parseMatchResultParams", () => {
     expect(parseMatchResultParams({ s: "5", p: "0120120" }, "2026-12-20")).toBeNull();
     expect(parseMatchResultParams({ s: "5", p: "01201203" }, "2026-12-20")).toBeNull();
     expect(parseMatchResultParams({ s: "0", p: "01201201" }, "2026-12-20")).toBeNull();
+  });
+});
+
+describe("friend comparison", () => {
+  test("challenge link carries my picks as the friend's and parses back", () => {
+    const parsed = parseMatchResultParams({ s: "5", p: "01201201" }, "2026-12-20")!;
+    const q = challengeQuery(parsed);
+    expect(q).toContain("f=01201201");
+    const friendParams = parseMatchParams(Object.fromEntries(new URLSearchParams(q)), "2026-12-20");
+    expect(friendParams?.friend).toEqual([0, 1, 2, 0, 1, 2, 0, 1]);
+    expect(matchQuery({ week: "2026-12-20", seed: 5, friend: null })).not.toContain("f=");
+  });
+
+  test("bad friend picks are ignored, not fatal", () => {
+    expect(parseMatchParams({ s: "5", f: "9" }, "2026-12-20")?.friend).toBeNull();
+  });
+
+  test("counts identical picks", () => {
+    const rounds = buildMatch(pool, 42);
+    const a = [0, 1, 2, 0, 1, 2, 0, 1];
+    const b = [0, 1, 2, 0, 0, 0, 0, 0];
+    const profiles = buildProfiles(pool);
+    const c = compareWithFriend(a, b, summarizeMatch(rounds, a, profiles), summarizeMatch(rounds, b, profiles));
+    expect(c.same).toBe(5);
+    expect(c.percent).toBe(63);
   });
 });

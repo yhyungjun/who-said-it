@@ -9,7 +9,7 @@ export function MatchStart({ week }: { week: string }) {
   return (
     <button
       type="button"
-      onClick={() => router.push(`/match?${matchQuery({ week, seed: randomSeed() })}`)}
+      onClick={() => router.push(`/match?${matchQuery({ week, seed: randomSeed(), friend: null })}`)}
       className="flex flex-col gap-1 rounded-3xl bg-stone-900 px-6 py-6 text-left text-white shadow-md transition active:scale-[0.99]"
     >
       <span className="text-xs font-semibold text-emerald-300">1분 · 8번 고르기</span>
