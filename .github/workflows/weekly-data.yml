@@ -1,0 +1,50 @@
+# GenRank.com measures every Sunday (KST). Pick up the new week on Monday, with Tuesday as a second try.
+name: weekly data
+on:
+  schedule:
+    - cron: "0 1 * * 1" # Mon 10:00 KST
+    - cron: "0 1 * * 2" # Tue 10:00 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: weekly-data
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Download the latest measured week
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: npx tsx scripts/fetch-week.ts --skip-existing
+      - name: Build the question pool
+        id: pool
+        run: |
+          week=$(ls data/raw 2>/dev/null | sort | tail -n 1)
+          if [ -z "$week" ]; then echo "no new week"; exit 0; fi
+          npx tsx scripts/build-pool.ts "$week"
+          echo "week=$week" >> "$GITHUB_OUTPUT"
+      - name: Check before publishing
+        if: steps.pool.outputs.week
+        run: |
+          npm test
+          npm run build
+      - name: Publish (the push deploys the site)
+        if: steps.pool.outputs.week
+        env:
+          WEEK: ${{ steps.pool.outputs.week }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/weeks
+          git commit -m "chore: data for the week of $WEEK"
+          git push

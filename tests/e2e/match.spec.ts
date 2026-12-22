@@ -37,7 +37,16 @@ test("find my AI: type, single match, cards, then a friend compares", async ({ p
   await expect(page.getByTestId("friend-card")).toContainText("같은 답");
 });
 
-test("bad match result link goes home", async ({ page }) => {
+test("bad match result link says so and offers a new game", async ({ page }) => {
   await page.goto("/match/result?s=5&p=999");
+  await expect(page.getByRole("heading", { name: "결과를 열 수 없어요" })).toBeVisible();
+  await page.getByRole("link", { name: "이번 주 문제로 하기" }).click();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test("a failed image says so instead of saving a broken file", async ({ page }) => {
+  await page.goto("/match/result?w=2026-12-20&s=5&p=01201201");
+  await page.route("**/api/og-match**", (route) => route.fulfill({ status: 500, body: "no" }));
+  await page.getByRole("link", { name: "결과 카드 저장" }).click();
+  await expect(page.getByRole("link", { name: "저장 실패, 다시 시도" })).toBeVisible();
 });

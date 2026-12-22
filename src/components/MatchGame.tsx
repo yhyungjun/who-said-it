@@ -90,7 +90,7 @@ export function MatchGame({ rounds, params }: { rounds: MatchRound[]; params: Ma
                   onClick={() => choose(k)}
                   className="flex-1 rounded-xl bg-stone-900 py-2.5 text-base font-bold text-white disabled:bg-stone-400"
                 >
-                  {state === "chosen" ? "골랐어요 💚" : `${LABELS[k]} 답이 좋아요`}
+                  {state === "chosen" ? (picks.length === rounds.length ? "결과 계산하는 중…" : "골랐어요 💚") : `${LABELS[k]} 답이 좋아요`}
                 </button>
               </div>
             </li>

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Notice } from "@/components/Notice";
 import { MatchGame } from "@/components/MatchGame";
 import { buildMatch, parseMatchParams } from "@/lib/match";
 import { LATEST_WEEK, SITE_NAME, getPool } from "@/lib/site";
@@ -15,14 +15,7 @@ export default async function MatchPage({ searchParams }: PageProps<"/match">) {
   if (!params) redirect("/");
   const pool = getPool(params.week);
   if (!pool) {
-    return (
-      <main className="mx-auto max-w-md flex-1 px-5 py-16 text-center">
-        <p className="text-lg font-bold">이 주의 문제는 더 이상 없어요.</p>
-        <Link href="/" className="mt-4 inline-block underline">
-          이번 주 문제로 하기
-        </Link>
-      </main>
-    );
+    return <Notice title="이 주의 문제는 더 이상 없어요" body="오래된 링크예요. 이번 주 질문으로 새로 해 보세요." action="이번 주 문제로 하기" />;
   }
   return <MatchGame key={`${params.week}-${params.seed}`} rounds={buildMatch(pool, params.seed)} params={params} />;
 }

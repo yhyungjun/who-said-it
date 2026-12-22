@@ -30,11 +30,11 @@ test("challenge link replays the same first question", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "이 답은 누가 했을까요?" }).locator("..").getByRole("button")).toHaveCount(2);
 });
 
-test("bad links go back to the start page", async ({ page }) => {
+test("a bad quiz link goes home, a bad result link says so", async ({ page }) => {
   await page.goto("/play?s=abc&l=easy");
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/result?w=2026-12-20&s=5&l=easy&r=11");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: "결과를 열 수 없어요" })).toBeVisible();
 });
 
 test("score card image renders", async ({ request }) => {

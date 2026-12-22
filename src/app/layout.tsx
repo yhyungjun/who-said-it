@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { SourceFooter } from "@/components/SourceFooter";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
   title: SITE_NAME,
   description: `${SITE_TAGLINE} 나랑 맞는 AI 찾기와 말투 맞히기 퀴즈. 데이터 출처: GenRank.com`,
-  openGraph: { title: SITE_NAME, description: SITE_TAGLINE, locale: "ko_KR", type: "website" },
+  openGraph: { title: SITE_NAME, description: SITE_TAGLINE, locale: "ko_KR", type: "website", images: ["/api/og-page"] },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#1c1917" };

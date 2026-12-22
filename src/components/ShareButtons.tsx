@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ImageSaveLink } from "./ImageSaveLink";
 
 type Props = {
   shareUrl: string;
@@ -81,15 +82,9 @@ export function ShareButtons({
         >
           {done("result") ? "복사했어요!" : "내 결과 공유"}
         </button>
-        <a href={cardUrl} download="who-said-it.png" className="rounded-xl border-2 border-stone-900 py-3 text-center text-sm font-bold">
-          {cardLabel}
-        </a>
+        <ImageSaveLink href={cardUrl} filename="who-said-it.png" label={cardLabel} />
       </div>
-      {storyUrl && (
-        <a href={storyUrl} download="my-ai-story.png" className="rounded-xl border-2 border-stone-900 py-3 text-center text-sm font-bold">
-          인스타 스토리용 이미지 저장
-        </a>
-      )}
+      {storyUrl && <ImageSaveLink href={storyUrl} filename="my-ai-story.png" label="인스타 스토리용 이미지 저장" />}
       {copied && (
         <p className="break-all rounded-lg bg-stone-100 px-3 py-2 text-xs text-stone-600" data-testid="copied-link">
           {copied.label === "failed" ? "자동 복사가 막혀 있어요. 아래 링크를 길게 눌러 복사하세요: " : "카톡이나 메신저에 붙여 넣으세요: "}

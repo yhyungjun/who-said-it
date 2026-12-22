@@ -1,5 +1,6 @@
 "use client";
 
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { quizQuery, randomSeed } from "@/lib/share";
 import type { Level } from "@/lib/types";
@@ -12,17 +13,19 @@ const LEVELS: { level: Level; title: string; desc: string }[] = [
 
 export function StartButtons({ week }: { week: string }) {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   return (
     <div className="flex flex-col gap-3">
       {LEVELS.map(({ level, title, desc }) => (
         <button
           key={level}
           type="button"
-          onClick={() => router.push(`/play?${quizQuery({ week, seed: randomSeed(), level })}`)}
-          className="flex items-center justify-between rounded-2xl border border-stone-300 bg-white px-5 py-4 text-left shadow-sm transition hover:border-stone-900 active:scale-[0.99]"
+          disabled={isPending}
+          onClick={() => startTransition(() => router.push(`/play?${quizQuery({ week, seed: randomSeed(), level })}`))}
+          className="flex items-center justify-between rounded-2xl border border-stone-300 bg-white px-5 py-4 text-left shadow-sm transition hover:border-stone-900 active:scale-[0.99] disabled:opacity-60"
         >
           <span className="text-lg font-bold">{title}</span>
-          <span className="text-sm text-stone-500">{desc}</span>
+          <span className="text-sm text-stone-500">{isPending ? "문제 고르는 중…" : desc}</span>
         </button>
       ))}
     </div>

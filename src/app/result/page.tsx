@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Notice } from "@/components/Notice";
 import { ShareButtons } from "@/components/ShareButtons";
 import { QUIZ_LENGTH } from "@/lib/quiz";
 import { loadResult } from "@/lib/result";
@@ -22,7 +22,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/result">): 
 
 export default async function ResultPage({ searchParams }: PageProps<"/result">) {
   const view = loadResult(await searchParams);
-  if (!view) redirect("/");
+  if (!view) return <Notice title="결과를 열 수 없어요" body="링크가 잘렸거나 오래됐어요. 새로 하면 1분 만에 내 결과가 나와요." />;
   const { params, score, grade, tally, names, rows, confusion } = view;
   const levelName = { easy: "쉬움", normal: "보통", hard: "어려움" }[params.level];
   const text = `AI 6곳 말투 맞히기 ${score}/${QUIZ_LENGTH} (${levelName}) — ${grade.title}. 너는 몇 개?`;

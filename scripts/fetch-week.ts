@@ -1,5 +1,5 @@
 // Downloads one week of questions and AI answers into data/raw/<week>/ (not committed).
-// Usage: GENRANK_API_KEY=grk_... npx tsx scripts/fetch-week.ts [--categories 50] [--per-category 3]
+// Usage: GENRANK_API_KEY=grk_... npx tsx scripts/fetch-week.ts [--categories 50] [--per-category 3] [--skip-existing]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { get, type CategoriesResponse, type QuestionsResponse, type ResultsResponse, type RunsResponse } from "./genrank-api";
@@ -25,6 +25,10 @@ async function main() {
   const latest = runs.runs.find((r) => r.scope === "national" && r.status === "completed");
   if (!latest) throw new Error("no completed national run yet");
   const week = latest.week_start;
+  if (args.includes("--skip-existing") && existsSync(path.join("src/data/weeks", `${week}.json`))) {
+    console.log(`week ${week} is already published, nothing to do`);
+    return;
+  }
   const dir = path.join("data/raw", week);
   mkdirSync(path.join(dir, "results"), { recursive: true });
   console.log(`week ${week} -> ${dir}`);

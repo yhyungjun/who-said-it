@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Notice } from "@/components/Notice";
 import { ShareButtons } from "@/components/ShareButtons";
 import { challengeQuery, friendMood, matchResultQuery, MATCH_ROUNDS, tasteOf } from "@/lib/match";
 import { loadMatchResult, type FriendView } from "@/lib/match-result";
@@ -21,7 +21,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/match/resul
 
 export default async function MatchResultPage({ searchParams }: PageProps<"/match/result">) {
   const view = loadMatchResult(await searchParams);
-  if (!view) redirect("/");
+  if (!view) return <Notice title="결과를 열 수 없어요" body="링크가 잘렸거나 오래됐어요. 새로 하면 1분 만에 내 결과가 나와요." />;
   const { params, rounds, summary, friend, names } = view;
   const { taste } = summary;
   const bestName = names[summary.best];
