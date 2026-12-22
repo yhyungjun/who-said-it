@@ -95,14 +95,27 @@ await page.waitForURL(/\/match\/result/);
 await page.waitForLoadState("networkidle");
 mark("result");
 await wait(4500);
-await smoothScroll(520, 1800);
-mark("bars");
-await wait(3500);
-await page.getByRole("button", { name: /같은 질문 보내기/ }).click();
+await smoothScroll(420, 1500);
+await wait(1500);
+await page.getByRole("button", { name: /AI 취향 궁합 보기/ }).click();
 mark("share");
 await wait(2500);
-await smoothScroll(1300, 2200);
-await wait(1500);
+
+// a friend opens the link and picks (6 of 8 the same)
+const link = (await page.getByTestId("copied-link").getByRole("link").getAttribute("href")) ?? "";
+await page.goto(link);
+await page.waitForLoadState("networkidle");
+mark("friend");
+await wait(2500);
+for (let i = 0; i < 8; i++) {
+  const k = i === 2 || i === 5 ? (matchPick(i) + 1) % 3 : matchPick(i);
+  await page.getByRole("button", { name: `${"ABC"[k]} 답이 좋아요` }).click();
+  await wait(650);
+}
+await page.waitForURL(/\/match\/result/);
+await page.waitForLoadState("networkidle");
+mark("friendResult");
+await wait(5000);
 
 // 2) the quiz
 await page.goto(BASE);

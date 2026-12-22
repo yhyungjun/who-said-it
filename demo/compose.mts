@@ -15,13 +15,13 @@ const TRIM = marks.start + 0.3; // drop the blank page before the site paints
 
 type Caption = { from: string; to: string; step?: string; title: string; sub?: string };
 const CAPTIONS: Caption[] = [
-  { from: "start", to: "match", title: "누가 한 말일까?", sub: "AI 6곳의 실제 답변으로 노는 게임" },
+  { from: "start", to: "match", title: "나랑 맞는 AI는?", sub: "AI 6곳의 실제 답변으로 노는 게임" },
   { from: "match", to: "fast", step: "1", title: "이름을 가린 AI 답 3개", sub: "GenRank.com이 측정한 실제 답변\n마음에 드는 답을 골라요" },
   { from: "fast", to: "result", title: "8번 고르면", sub: "AI 6곳이 4번씩 똑같이 나와요" },
-  { from: "result", to: "bars", step: "2", title: "나랑 맞는 AI", sub: "가장 많이 고른 AI와\n내 답변 취향 유형" },
-  { from: "bars", to: "share", title: "AI별 궁합", sub: "내가 고른 답이 누구 것이었는지까지" },
-  { from: "share", to: "quiz", title: "같은 질문으로 친구에게", sub: "링크 하나로 결과 비교" },
-  { from: "quiz", to: "end", step: "3", title: "말투 맞히기 퀴즈도", sub: "답을 읽고 어느 AI가 한 말인지 맞혀요" },
+  { from: "result", to: "share", step: "2", title: "나는 ○○형", sub: "고른 답의 서식·출처 수로 정한 유형과\n나랑 가장 잘 맞는 AI" },
+  { from: "share", to: "friendResult", step: "3", title: "친구에게 보내면", sub: "같은 질문 8개로\n친구도 골라요" },
+  { from: "friendResult", to: "quiz", title: "AI 취향 궁합 %", sub: "8번 중 몇 번 같은 답을 골랐는지" },
+  { from: "quiz", to: "end", title: "말투 맞히기 퀴즈도", sub: "답을 읽고 어느 AI가 한 말인지 맞혀요" },
 ];
 
 // fonts inlined as data URLs: pages made with setContent cannot load file:// fonts
@@ -54,7 +54,7 @@ const outroHtml = `<html><head><style>${FONT}
 html,body{margin:0;width:${W}px;height:${H}px;background:#1c1917;color:#fafaf9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .t{font:120px PB;letter-spacing:-3px}.u{font:56px P;margin-top:36px;color:#34d399}
 .s{font:36px PR;color:#a8a29e;margin-top:56px;line-height:1.6}
-</style></head><body><div class="t">누가 한 말일까?</div><div class="u">who-said-it-two.vercel.app</div>
+</style></head><body><div class="t">나랑 맞는 AI는?</div><div class="u">who-said-it-two.vercel.app</div>
 <div class="s">데이터 출처: GenRank.com API (2026-12-20 주 측정, 질문 165개 · 답변 963개)<br>GenRank.com 공모전 2027 개발 트랙</div></body></html>`;
 
 const browser = await chromium.launch();
